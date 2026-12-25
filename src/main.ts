@@ -70,13 +70,12 @@ drawCells(820, 500, WIDTH, HEIGHT);
 // here we will use stick method to generate random maze
 
 fillCell(20, 20, WIDTH, HEIGHT, "blue");
-fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "blue");
+fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "green");
 
 // search algorithms
 let gridcp:number[][]
 let abort: boolean = false;
-async function depthFirstSearch(cellx: number, celly: number) {
-  await wait(10);
+function depthFirstSearch(cellx: number, celly: number) {
   if (
     cellx >= 0 &&
     celly >= 0 &&
@@ -101,10 +100,10 @@ async function depthFirstSearch(cellx: number, celly: number) {
       }
 
       // Right left top and down
-      await depthFirstSearch(cellx + 1, celly);
-      await depthFirstSearch(cellx - 1, celly);
-      await depthFirstSearch(cellx, celly + 1);
-      await depthFirstSearch(cellx, celly - 1);
+      depthFirstSearch(cellx + 1, celly);
+      depthFirstSearch(cellx - 1, celly);
+      depthFirstSearch(cellx, celly + 1);
+      depthFirstSearch(cellx, celly - 1);
     }
   } else {
     return;
@@ -124,6 +123,9 @@ function clear(){
 
 function resetgrid(){
   gridcp = grid.map((cols,index) => {return cols.map((rows,rowsindex) => {return grid[index][rowsindex] })})
+
+  fillCell(20, 20, WIDTH, HEIGHT, "blue");
+  fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "green");
 }
 
 const button1: HTMLButtonElement = document.createElement("button");
@@ -131,7 +133,6 @@ button1.textContent = "Backtracing path finding algorithm";
 button1.type = "button";
 button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true
-  button1.textContent = "Watch as it goes!!";
   abort = false;
   resetgrid()
   depthFirstSearch(1, 1);
@@ -146,11 +147,6 @@ button2.addEventListener("click", (event: MouseEvent) => {
   abort = false;
   clear()
   drawCells(820, 500, WIDTH, HEIGHT);
-
-  // here we will use stick method to generate random maze
-
-  fillCell(20, 20, WIDTH, HEIGHT, "blue");
-  fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "blue");
   resetgrid()
   button1.disabled = false
 });
