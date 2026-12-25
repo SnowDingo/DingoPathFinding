@@ -3,6 +3,7 @@ const canvas: HTMLCanvasElement = document.createElement("canvas");
 canvas.height = 500;
 canvas.width = 820;
 
+let grid:number[][] = Array.from({length:(canvas.width/20)}, () => Array(canvas.height/20).fill(0) )
 
 // add to the body
 document.body.appendChild(canvas);
@@ -27,19 +28,25 @@ function drawCells(cw:number,ch:number,w:number,l:number ){
     for (let i: number = 0; i < (cw/w);i++) {
       if(i ==0 || i == (cw/w-1)){
         fillCell(i*w,j*l,w,l)
+        grid[i][j] = 1
       }else if (j==0 || j == (ch/l -1)){
         fillCell(i*w,j*l,w,l)
+        grid[i][j] = 1
       }else if (i % 2==0 && j%2 ==0){
         fillCell(i*w,j*l,w,l)
         let x:number = getRandomInt(4)
         if(x ==0){
           fillCell(i*w-w,j*l,w,l)
+          grid[i-1][j] = 1
         }else if(x==1){
           fillCell(i*w,j*l-l,w,l)
+          grid[i][j-1] = 1
         }else if(x==2){
           fillCell(i*w+w,j*l,w,l)
+          grid[i+1][j] = 1
         }else{
           fillCell(i*w,j*l+l,w,l)
+          grid[i][j+1] = 1
         }
       }else{
       ctx.strokeRect(i * w, j*l, w, l);
@@ -54,3 +61,23 @@ drawCells(820,500,20,20)
 
 fillCell(20,20,20,20,"blue")
 fillCell(820-40,500-40,20,20,"blue")
+
+// search algorithms
+
+function depthFirstSearch(){
+  
+}
+
+
+const button1:HTMLButtonElement = document.createElement("button")
+button1.textContent = 'Backtracing path finding algorithm'
+button1.type = "button"
+button1.addEventListener('click', (event: MouseEvent) => {
+  button1.textContent = "Watch as it goes!!"
+});
+
+
+
+document.body.appendChild(button1)
+
+
