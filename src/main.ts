@@ -3,7 +3,11 @@ const canvas: HTMLCanvasElement = document.createElement("canvas");
 canvas.height = 500;
 canvas.width = 820;
 
-let grid:number[][] = Array.from({length:(canvas.width/20)}, () => Array(canvas.height/20).fill(0) )
+const WIDTH = 20
+const HEIGHT = 20
+
+
+let grid:number[][] = Array.from({length:(canvas.width/WIDTH)}, () => Array(canvas.height/HEIGHT).fill(0) )
 
 // add to the body
 document.body.appendChild(canvas);
@@ -55,18 +59,41 @@ function drawCells(cw:number,ch:number,w:number,l:number ){
   }
 }
 
-drawCells(820,500,20,20)
+drawCells(820,500,WIDTH,HEIGHT)
 
 // here we will use stick method to generate random maze
 
-fillCell(20,20,20,20,"blue")
-fillCell(820-40,500-40,20,20,"blue")
+fillCell(20,20,WIDTH,HEIGHT,"blue")
+fillCell(820-40,500-40,WIDTH,HEIGHT,"blue")
 
 // search algorithms
-
-function depthFirstSearch(){
+let stackx:number[] = []
+let stacky:number[] = []
+function depthFirstSearch(cellx:number, celly:number){
+  if(stackx.includes(cellx) &&  stacky.includes(celly) ){
+    return
+  }else{
+    stackx.push(cellx)
+    stacky.push(celly)
+  }
+  if(cellx >=0 && celly>=0 && cellx<grid.length && celly<grid[0].length){
+    if(cellx == grid.length-2 && celly == grid[0].length-2){
+      return 
+  }else if(grid[cellx][celly] == 1){
+    return
+  }else{
+    fillCell(cellx*WIDTH,celly*HEIGHT,WIDTH,HEIGHT,"yellow")
+    // Right left top and down
+    depthFirstSearch(cellx+1,celly)
+    depthFirstSearch(cellx-1,celly)
+    depthFirstSearch(cellx,celly+1)
+    depthFirstSearch(cellx,celly-1)
+  }
+  }else{
+    return
+  }
+  }
   
-}
 
 
 const button1:HTMLButtonElement = document.createElement("button")
@@ -74,6 +101,7 @@ button1.textContent = 'Backtracing path finding algorithm'
 button1.type = "button"
 button1.addEventListener('click', (event: MouseEvent) => {
   button1.textContent = "Watch as it goes!!"
+  depthFirstSearch(1,1)
 });
 
 
