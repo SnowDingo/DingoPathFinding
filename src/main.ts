@@ -3,11 +3,12 @@ const canvas: HTMLCanvasElement = document.createElement("canvas");
 canvas.height = 500;
 canvas.width = 820;
 
-const WIDTH = 20
-const HEIGHT = 20
+const WIDTH = 20;
+const HEIGHT = 20;
 
-
-let grid:number[][] = Array.from({length:(canvas.width/WIDTH)}, () => Array(canvas.height/HEIGHT).fill(0) )
+let grid: number[][] = Array.from({ length: canvas.width / WIDTH }, () =>
+  Array(canvas.height / HEIGHT).fill(0),
+);
 
 // add to the body
 document.body.appendChild(canvas);
@@ -15,97 +16,100 @@ document.body.appendChild(canvas);
 const ctx = canvas.getContext("2d")!;
 canvas.style = "border: 2px #272727 solid";
 
-function fillCell(x:number,y:number,w:number,l:number,color?:string){
-  if(color){
-  ctx.fillStyle = color
+function fillCell(x: number, y: number, w: number, l: number, color?: string) {
+  if (color) {
+    ctx.fillStyle = color;
   }
-  ctx.fillRect(x,y,w,l)
+  ctx.fillRect(x, y, w, l);
 }
 
-function getRandomInt(max:number) {
+// helper functions
+function getRandomInt(max: number) {
   return Math.floor(Math.random() * max);
 }
 
-function drawCells(cw:number,ch:number,w:number,l:number ){
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function drawCells(cw: number, ch: number, w: number, l: number) {
   // j height i width
-  for (let j: number = 0; j < (ch/l); j++) {
-    for (let i: number = 0; i < (cw/w);i++) {
-      if(i ==0 || i == (cw/w-1)){
-        fillCell(i*w,j*l,w,l)
-        grid[i][j] = 1
-      }else if (j==0 || j == (ch/l -1)){
-        fillCell(i*w,j*l,w,l)
-        grid[i][j] = 1
-      }else if (i % 2==0 && j%2 ==0){
-        fillCell(i*w,j*l,w,l)
-        let x:number = getRandomInt(4)
-        if(x ==0){
-          fillCell(i*w-w,j*l,w,l)
-          grid[i-1][j] = 1
-        }else if(x==1){
-          fillCell(i*w,j*l-l,w,l)
-          grid[i][j-1] = 1
-        }else if(x==2){
-          fillCell(i*w+w,j*l,w,l)
-          grid[i+1][j] = 1
-        }else{
-          fillCell(i*w,j*l+l,w,l)
-          grid[i][j+1] = 1
+  for (let j: number = 0; j < ch / l; j++) {
+    for (let i: number = 0; i < cw / w; i++) {
+      if (i == 0 || i == cw / w - 1) {
+        fillCell(i * w, j * l, w, l);
+        grid[i][j] = 1;
+      } else if (j == 0 || j == ch / l - 1) {
+        fillCell(i * w, j * l, w, l);
+        grid[i][j] = 1;
+      } else if (i % 2 == 0 && j % 2 == 0) {
+        fillCell(i * w, j * l, w, l);
+        grid[i][j] = 1;
+        let x: number = getRandomInt(4);
+        if (x == 0) {
+          fillCell(i * w - w, j * l, w, l);
+          grid[i - 1][j] = 1;
+        } else if (x == 1) {
+          fillCell(i * w, j * l - l, w, l);
+          grid[i][j - 1] = 1;
+        } else if (x == 2) {
+          fillCell(i * w + w, j * l, w, l);
+          grid[i + 1][j] = 1;
+        } else {
+          fillCell(i * w, j * l + l, w, l);
+          grid[i][j + 1] = 1;
         }
-      }else{
-      ctx.strokeRect(i * w, j*l, w, l);
+      } else {
+        ctx.strokeRect(i * w, j * l, w, l);
       }
     }
   }
 }
 
-drawCells(820,500,WIDTH,HEIGHT)
+drawCells(820, 500, WIDTH, HEIGHT);
 
 // here we will use stick method to generate random maze
 
-fillCell(20,20,WIDTH,HEIGHT,"blue")
-fillCell(820-40,500-40,WIDTH,HEIGHT,"blue")
+fillCell(20, 20, WIDTH, HEIGHT, "blue");
+fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "blue");
 
 // search algorithms
-let stackx:number[] = []
-let stacky:number[] = []
-function depthFirstSearch(cellx:number, celly:number){
-  if(stackx.includes(cellx) &&  stacky.includes(celly) ){
-    return
-  }else{
-    stackx.push(cellx)
-    stacky.push(celly)
+let gridcp = Array.from(grid);
+let abort: boolean = false;
+function depthFirstSearch(cellx: number, celly: number) {
+  if (
+    cellx >= 0 &&
+    celly >= 0 &&
+    cellx < grid.length &&
+    celly < grid[0].length
+  ) {
+    if (gridcp[cellx][celly] == 2 || gridcp[cellx][celly] == 1 || abort) {
+      return;
+    } else {
+      gridcp[cellx][celly] = 2;
+    }
+    if (cellx == grid.length - 2 && celly == grid[0].length - 2) {
+      abort = true;
+      return;
+    } else if (grid[cellx][celly] == 1) {
+      return;
+    } else {
+      fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "yellow");
+      // Right left top and down
+      depthFirstSearch(cellx + 1, celly);
+      depthFirstSearch(cellx - 1, celly);
+      depthFirstSearch(cellx, celly + 1);
+      depthFirstSearch(cellx, celly - 1);
+    }
+  } else {
+    return;
   }
-  if(cellx >=0 && celly>=0 && cellx<grid.length && celly<grid[0].length){
-    if(cellx == grid.length-2 && celly == grid[0].length-2){
-      return 
-  }else if(grid[cellx][celly] == 1){
-    return
-  }else{
-    fillCell(cellx*WIDTH,celly*HEIGHT,WIDTH,HEIGHT,"yellow")
-    // Right left top and down
-    depthFirstSearch(cellx+1,celly)
-    depthFirstSearch(cellx-1,celly)
-    depthFirstSearch(cellx,celly+1)
-    depthFirstSearch(cellx,celly-1)
-  }
-  }else{
-    return
-  }
-  }
-  
+}
 
-
-const button1:HTMLButtonElement = document.createElement("button")
-button1.textContent = 'Backtracing path finding algorithm'
-button1.type = "button"
-button1.addEventListener('click', (event: MouseEvent) => {
-  button1.textContent = "Watch as it goes!!"
-  depthFirstSearch(1,1)
+const button1: HTMLButtonElement = document.createElement("button");
+button1.textContent = "Backtracing path finding algorithm";
+button1.type = "button";
+button1.addEventListener("click", (event: MouseEvent) => {
+  button1.textContent = "Watch as it goes!!";
+  depthFirstSearch(1, 1);
 });
 
-
-
-document.body.appendChild(button1)
-
-
+document.body.appendChild(button1);
