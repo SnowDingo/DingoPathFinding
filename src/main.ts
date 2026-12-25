@@ -33,8 +33,6 @@ function getRandomInt(max: number) {
   return Math.floor(Math.random() * max);
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 function generateCells(cw: number, ch: number, w: number, l: number) {
   // j height i width
   for (let j: number = 0; j < ch / l; j++) {
@@ -210,7 +208,7 @@ function generate(){
 function resetgrid() {
   drawCells(820,500,WIDTH,HEIGHT)
   gridcp = grid.map((cols, index) => {
-    return cols.map((rows, rowsindex) => {
+    return cols.map(( rowsindex) => {
       return grid[index][rowsindex];
     });
   });
@@ -222,7 +220,7 @@ function resetgrid() {
 const button1: HTMLButtonElement = document.createElement("button");
 button1.textContent = "DFS search";
 button1.type = "button";
-button1.addEventListener("click", (event: MouseEvent) => {
+button1.addEventListener("click", () => {
   button2.disabled = true;
   abort = false;
   resetgrid()
@@ -233,7 +231,7 @@ button1.addEventListener("click", (event: MouseEvent) => {
 const button2: HTMLButtonElement = document.createElement("button");
 button2.textContent = "Reset";
 button2.type = "button";
-button2.addEventListener("click", (event: MouseEvent) => {
+button2.addEventListener("click", () => {
   button1.disabled = true;
   abort = false;
   generate()
@@ -243,7 +241,7 @@ button2.addEventListener("click", (event: MouseEvent) => {
 const bfsbtn: HTMLButtonElement = document.createElement("button");
 bfsbtn.textContent = "BFS search";
 bfsbtn.type = "button";
-bfsbtn.addEventListener("click", (event: MouseEvent) => {
+bfsbtn.addEventListener("click", () => {
   button2.disabled = true;
   abort = false;
   resetgrid()
