@@ -1,3 +1,8 @@
+
+import Queue from "./Queue";
+
+
+
 const canvas: HTMLCanvasElement = document.createElement("canvas");
 
 canvas.height = 500;
@@ -75,7 +80,45 @@ function drawCells(cw: number, ch: number, w: number, l: number){
 // search algorithms
 let gridcp: number[][];
 let abort: boolean = false;
+
+
 function depthFirstSearch(cellx: number, celly: number) {
+  if (
+    cellx >= 0 &&
+    celly >= 0 &&
+    cellx < grid.length &&
+    celly < grid[0].length
+  ) {
+    if (gridcp[cellx][celly] == 2 || gridcp[cellx][celly] == 1 || abort) {
+      return;
+    } else {
+      gridcp[cellx][celly] = 2;
+    }
+    if (cellx == grid.length - 2 && celly == grid[0].length - 2) {
+      abort = true;
+      return;
+    } else if (grid[cellx][celly] == 1) {
+      return;
+    } else {
+      if (cellx == 1 && celly == 1) {
+        fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
+      } else {
+        fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "yellow");
+      }
+
+      // Right left top and down
+      depthFirstSearch(cellx + 1, celly);
+      depthFirstSearch(cellx - 1, celly);
+      depthFirstSearch(cellx, celly + 1);
+      depthFirstSearch(cellx, celly - 1);
+    }
+  } else {
+    return;
+  }
+}
+
+
+function BFS(cellx: number, celly: number) {
   if (
     cellx >= 0 &&
     celly >= 0 &&
@@ -158,6 +201,19 @@ button2.addEventListener("click", (event: MouseEvent) => {
   button1.disabled = false;
 });
 
+const bfsbtn: HTMLButtonElement = document.createElement("button");
+bfsbtn.textContent = "BFS search";
+bfsbtn.type = "button";
+bfsbtn.addEventListener("click", (event: MouseEvent) => {
+  button2.disabled = true;
+  abort = false;
+  resetgrid()
+  BFS(1, 1);
+  button2.disabled = false;
+});
+
+
 document.body.appendChild(button1);
+document.body.appendChild(bfsbtn)
 document.body.appendChild(button2);
 generate()
