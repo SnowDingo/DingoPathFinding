@@ -63,18 +63,14 @@ function drawCells(cw: number, ch: number, w: number, l: number){
     for (let i: number = 0; i < cw / w; i++) {
       if(grid[i][j] == 1){
           fillCell(i * w, j * l, w, l, "black");
+      }else{
+        fillCell(i * w, j * l, w, l, "white");
       }
       }
     }
   }
 
 
-generateCells(820, 500, WIDTH, HEIGHT);
-
-// here we will use stick method to generate random maze
-
-fillCell(20, 20, WIDTH, HEIGHT, "blue");
-fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "green");
 
 // search algorithms
 let gridcp: number[][];
@@ -142,7 +138,7 @@ function resetgrid() {
 }
 
 const button1: HTMLButtonElement = document.createElement("button");
-button1.textContent = "Backtracing path finding algorithm";
+button1.textContent = "DFS search";
 button1.type = "button";
 button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
