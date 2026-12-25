@@ -12,7 +12,5 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.3"
   },
-  "dependencies": {
-    "surge": "^0.59.0"
-  }
+  "dependencies": {}
 }

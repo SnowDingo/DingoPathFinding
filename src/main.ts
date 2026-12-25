@@ -208,7 +208,7 @@ function generate(){
 function resetgrid() {
   drawCells(820,500,WIDTH,HEIGHT)
   gridcp = grid.map((cols, index) => {
-    return cols.map(( rowsindex) => {
+    return cols.map((rows, rowsindex) => {
       return grid[index][rowsindex];
     });
   });
@@ -220,7 +220,7 @@ function resetgrid() {
 const button1: HTMLButtonElement = document.createElement("button");
 button1.textContent = "DFS search";
 button1.type = "button";
-button1.addEventListener("click", () => {
+button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
   resetgrid()
@@ -231,7 +231,7 @@ button1.addEventListener("click", () => {
 const button2: HTMLButtonElement = document.createElement("button");
 button2.textContent = "Reset";
 button2.type = "button";
-button2.addEventListener("click", () => {
+button2.addEventListener("click", (event: MouseEvent) => {
   button1.disabled = true;
   abort = false;
   generate()
@@ -241,7 +241,7 @@ button2.addEventListener("click", () => {
 const bfsbtn: HTMLButtonElement = document.createElement("button");
 bfsbtn.textContent = "BFS search";
 bfsbtn.type = "button";
-bfsbtn.addEventListener("click", () => {
+bfsbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
   resetgrid()
