@@ -11,10 +11,17 @@ class Queue{
     remove(){
         if(this.items.length>0){
             return this.items.shift()
+        }else{
+            return 
         }
     }
     toString(){
         return this.items
+    }
+    isEmpty(){
+        if(this.items.length ==0){
+            return true
+        }
     }
 }
 

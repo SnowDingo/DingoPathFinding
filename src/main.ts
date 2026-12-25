@@ -119,39 +119,78 @@ function depthFirstSearch(cellx: number, celly: number) {
 
 
 function BFS(cellx: number, celly: number) {
-  if (
-    cellx >= 0 &&
-    celly >= 0 &&
-    cellx < grid.length &&
-    celly < grid[0].length
-  ) {
-    if (gridcp[cellx][celly] == 2 || gridcp[cellx][celly] == 1 || abort) {
-      return;
-    } else {
-      gridcp[cellx][celly] = 2;
+  let Qx= new Queue()
+  Qx.insert(cellx)
+  let Qy = new Queue()
+  Qy.insert(celly)
+  while (!Qx.isEmpty()){
+    let currentx:number = Qx.remove()??0
+    let currenty:number = Qy.remove()??0
+    if(currentx == grid.length - 2 && currenty == grid[0].length - 2){
+      break
     }
-    if (cellx == grid.length - 2 && celly == grid[0].length - 2) {
-      abort = true;
-      return;
-    } else if (grid[cellx][celly] == 1) {
-      return;
-    } else {
-      if (cellx == 1 && celly == 1) {
-        fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
-      } else {
-        fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "yellow");
+    if(gridcp[currentx][currenty] == 2){
+      continue
+    }
+    if(gridcp[currentx][currenty] == 1 ){
+      continue
+    }
+    gridcp[currentx][currenty] =2
+    fillCell(currentx*WIDTH,currenty*HEIGHT,WIDTH,HEIGHT,"yellow" )
+    if(currentx == cellx && currenty == celly){
+      fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
+    }
+      if(currentx <gridcp.length-1){
+        Qx.insert(currentx+1)
+        Qy.insert(currenty)
       }
+      if(currentx >0){
+        Qx.insert(currentx-1)
+        Qy.insert(currenty)}
+      if(currenty >0){
+        Qx.insert(currentx)
+        Qy.insert(currenty-1)
+      }
+      if(currenty <gridcp[0].length-1){
+        Qx.insert(currentx)
+        Qy.insert(currenty+1)
+      }
+      
+      
+  // }
+  // if (
+  //   cellx >= 0 &&
+  //   celly >= 0 &&
+  //   cellx < grid.length &&
+  //   celly < grid[0].length
+  // ) {
+  //   if (gridcp[cellx][celly] == 2 || gridcp[cellx][celly] == 1 || abort) {
+  //     return;
+  //   } else {
+  //     gridcp[cellx][celly] = 2;
+  //   }
+  //   if (cellx == grid.length - 2 && celly == grid[0].length - 2) {
+  //     abort = true;
+  //     return;
+  //   } else if (grid[cellx][celly] == 1) {
+  //     return;
+  //   } else {
+  //     if (cellx == 1 && celly == 1) {
+  //       fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
+  //     } else {
+  //       fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "yellow");
+  //     }
 
-      // Right left top and down
-      depthFirstSearch(cellx + 1, celly);
-      depthFirstSearch(cellx - 1, celly);
-      depthFirstSearch(cellx, celly + 1);
-      depthFirstSearch(cellx, celly - 1);
-    }
-  } else {
-    return;
-  }
-}
+  //     // Right left top and down
+  //     depthFirstSearch(cellx + 1, celly);
+  //     depthFirstSearch(cellx - 1, celly);
+  //     depthFirstSearch(cellx, celly + 1);
+  //     depthFirstSearch(cellx, celly - 1);
+  //   }
+  // } else {
+  //   return;
+  // }
+}}
 
 function clear() {
   for (let j: number = 0; j < canvas.width / WIDTH; j++) {
