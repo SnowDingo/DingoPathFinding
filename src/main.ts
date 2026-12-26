@@ -1,7 +1,4 @@
-
 import Queue from "./Queue";
-
-
 
 const canvas: HTMLCanvasElement = document.createElement("canvas");
 
@@ -14,6 +11,9 @@ const HEIGHT = 20;
 let grid: number[][] = Array.from({ length: canvas.width / WIDTH }, () =>
   Array(canvas.height / HEIGHT).fill(0),
 );
+
+const GOALX = grid.length - 2
+const GOALY = grid[0].length - 2
 
 // add to the body
 document.body.appendChild(canvas);
@@ -60,25 +60,25 @@ function generateCells(cw: number, ch: number, w: number, l: number) {
   }
 }
 
-function drawCells(cw: number, ch: number, w: number, l: number){
-    // j height i width
+function drawCells(cw: number, ch: number, w: number, l: number) {
+  // j height i width
   for (let j: number = 0; j < ch / l; j++) {
     for (let i: number = 0; i < cw / w; i++) {
-      if(grid[i][j] == 1){
-          fillCell(i * w, j * l, w, l, "black");
-      }else{
+      if (grid[i][j] == 1) {
+        fillCell(i * w, j * l, w, l, "black");
+      } else {
         fillCell(i * w, j * l, w, l, "white");
-      }
       }
     }
   }
-
-
+}
 
 // search algorithms
 let gridcp: number[][];
 let abort: boolean = false;
-
+// this comes from is a copy of again, grid but it stores where the grid comes from
+// 1-> UP 2-> Down 3-> LEFT 4-> RIGHT
+let comesfrom: number[][];
 
 function depthFirstSearch(cellx: number, celly: number) {
   if (
@@ -92,7 +92,7 @@ function depthFirstSearch(cellx: number, celly: number) {
     } else {
       gridcp[cellx][celly] = 2;
     }
-    if (cellx == grid.length - 2 && celly == grid[0].length - 2) {
+    if (cellx == GOALX && celly == GOALY) {
       abort = true;
       return;
     } else if (grid[cellx][celly] == 1) {
@@ -115,80 +115,63 @@ function depthFirstSearch(cellx: number, celly: number) {
   }
 }
 
-
 function BFS(cellx: number, celly: number) {
-  let Qx= new Queue()
-  Qx.insert(cellx)
-  let Qy = new Queue()
-  Qy.insert(celly)
-  while (!Qx.isEmpty()){
-    let currentx:number = Qx.remove()??0
-    let currenty:number = Qy.remove()??0
-    if(currentx == grid.length - 2 && currenty == grid[0].length - 2){
-      break
+  let Qx = new Queue();
+  Qx.insert(cellx);
+  let Qy = new Queue();
+  Qy.insert(celly);
+  while (!Qx.isEmpty()) {
+    let currentx: number = Qx.remove() ?? 0;
+    let currenty: number = Qy.remove() ?? 0;
+    
+    if (gridcp[currentx][currenty] == 1) {
+      continue;
     }
-    if(gridcp[currentx][currenty] == 2){
-      continue
-    }
-    if(gridcp[currentx][currenty] == 1 ){
-      continue
-    }
-    gridcp[currentx][currenty] =2
-    fillCell(currentx*WIDTH,currenty*HEIGHT,WIDTH,HEIGHT,"yellow" )
-    if(currentx == cellx && currenty == celly){
+    fillCell(currentx * WIDTH, currenty * HEIGHT, WIDTH, HEIGHT, "yellow");
+    if (currentx == cellx && currenty == celly) {
       fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
     }
-      if(currentx <gridcp.length-1){
-        Qx.insert(currentx+1)
-        Qy.insert(currenty)
-      }
-      if(currentx >0){
-        Qx.insert(currentx-1)
-        Qy.insert(currenty)}
-      if(currenty >0){
-        Qx.insert(currentx)
-        Qy.insert(currenty-1)
-      }
-      if(currenty <gridcp[0].length-1){
-        Qx.insert(currentx)
-        Qy.insert(currenty+1)
+    if (currentx < gridcp.length - 1) {
+      // where it comes from:
+      if(gridcp[currentx+1][currenty] == 0){
+        Qx.insert(currentx + 1);
+        Qy.insert(currenty);
+        comesfrom[currentx+1][currenty] = 3
+        gridcp[currentx+1][currenty] = 2;
       }
       
+    }
+    if (currentx > 0) {
+      if(gridcp[currentx-1][currenty] == 0){
+        Qx.insert(currentx - 1);
+        Qy.insert(currenty);
+        comesfrom[currentx-1][currenty] = 4
+        gridcp[currentx-1][currenty] = 2;
+      }
       
-  // }
-  // if (
-  //   cellx >= 0 &&
-  //   celly >= 0 &&
-  //   cellx < grid.length &&
-  //   celly < grid[0].length
-  // ) {
-  //   if (gridcp[cellx][celly] == 2 || gridcp[cellx][celly] == 1 || abort) {
-  //     return;
-  //   } else {
-  //     gridcp[cellx][celly] = 2;
-  //   }
-  //   if (cellx == grid.length - 2 && celly == grid[0].length - 2) {
-  //     abort = true;
-  //     return;
-  //   } else if (grid[cellx][celly] == 1) {
-  //     return;
-  //   } else {
-  //     if (cellx == 1 && celly == 1) {
-  //       fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
-  //     } else {
-  //       fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "yellow");
-  //     }
-
-  //     // Right left top and down
-  //     depthFirstSearch(cellx + 1, celly);
-  //     depthFirstSearch(cellx - 1, celly);
-  //     depthFirstSearch(cellx, celly + 1);
-  //     depthFirstSearch(cellx, celly - 1);
-  //   }
-  // } else {
-  //   return;
-  // }
-}}
+    }
+    if (currenty > 0) {
+      // check for below cell if it isn't visited
+      if(gridcp[currentx][currenty-1] == 0){
+        Qx.insert(currentx);
+        Qy.insert(currenty - 1);
+        comesfrom[currentx][currenty-1] = 2
+        gridcp[currentx][currenty-1] = 2;
+      }
+      
+    }
+    if (currenty < gridcp[0].length - 1) {
+      // check for above cell if it is visited
+      if(gridcp[currentx][currenty+1] == 0){
+        Qx.insert(currentx);
+        Qy.insert(currenty + 1);
+        comesfrom[currentx][currenty+1] = 1
+        gridcp[currentx][currenty+1] = 2;
+      }
+      
+    }
+  }
+}
 
 function clear() {
   for (let j: number = 0; j < canvas.width / WIDTH; j++) {
@@ -200,21 +183,45 @@ function clear() {
   gridcp = Array.from(grid);
 }
 
-function generate(){
-  clear()
+function generate() {
+  clear();
   generateCells(820, 500, WIDTH, HEIGHT);
-  resetgrid()
+  resetgrid();
 }
 function resetgrid() {
-  drawCells(820,500,WIDTH,HEIGHT)
+  drawCells(820, 500, WIDTH, HEIGHT);
   gridcp = grid.map((cols, index) => {
     return cols.map((rows, rowsindex) => {
       return grid[index][rowsindex];
     });
   });
+  comesfrom = Array.from({ length: canvas.width / WIDTH }, () =>
+    Array(canvas.height / HEIGHT).fill(0),
+  );
 
   fillCell(20, 20, WIDTH, HEIGHT, "blue");
   fillCell(820 - 40, 500 - 40, WIDTH, HEIGHT, "green");
+}
+
+function trace() {
+  let i = GOALX
+  let j = GOALY
+  // this has to be OR from De Morgan's law
+  while(!(i==1 && j==1)){
+    fillCell(i*WIDTH,j*HEIGHT,WIDTH,HEIGHT,"red")
+    if (i == GOALX && j== GOALY) {
+      fillCell(GOALX * WIDTH, GOALY * HEIGHT, WIDTH, HEIGHT, "green");
+    }
+    if(comesfrom[i][j] ==1){
+      j-=1
+    }else if(comesfrom[i][j] == 2){
+      j+=1
+    }else if(comesfrom[i][j] == 3){
+      i-=1
+    }else if(comesfrom[i][j] == 4){
+      i+=1
+    }
+  }
 }
 
 const button1: HTMLButtonElement = document.createElement("button");
@@ -223,7 +230,7 @@ button1.type = "button";
 button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
-  resetgrid()
+  resetgrid();
   depthFirstSearch(1, 1);
   button2.disabled = false;
 });
@@ -234,7 +241,7 @@ button2.type = "button";
 button2.addEventListener("click", (event: MouseEvent) => {
   button1.disabled = true;
   abort = false;
-  generate()
+  generate();
   button1.disabled = false;
 });
 
@@ -244,13 +251,13 @@ bfsbtn.type = "button";
 bfsbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
-  resetgrid()
+  resetgrid();
   BFS(1, 1);
+  trace()
   button2.disabled = false;
 });
 
-
 document.body.appendChild(button1);
-document.body.appendChild(bfsbtn)
+document.body.appendChild(bfsbtn);
 document.body.appendChild(button2);
-generate()
+generate();
