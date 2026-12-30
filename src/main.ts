@@ -316,8 +316,10 @@ dijkbtn.addEventListener("click", (event: MouseEvent) => {
   trace();
   button2.disabled = false;
 });
-document.body.appendChild(button1);
-document.body.appendChild(bfsbtn);
-document.body.appendChild(dijkbtn);
-document.body.appendChild(button2);
+
+const container = document.createElement('div')
+container.id = "buttons"
+
+container.append(button1,bfsbtn,dijkbtn,button2);
+document.body.appendChild(container)
 generate();
