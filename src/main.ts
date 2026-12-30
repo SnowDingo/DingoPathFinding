@@ -1,5 +1,4 @@
 import Queue from "./Queue";
-
 const canvas: HTMLCanvasElement = document.createElement("canvas");
 
 canvas.height = 500;
@@ -12,8 +11,8 @@ let grid: number[][] = Array.from({ length: canvas.width / WIDTH }, () =>
   Array(canvas.height / HEIGHT).fill(0),
 );
 
-const GOALX = grid.length - 2
-const GOALY = grid[0].length - 2
+const GOALX = grid.length - 2;
+const GOALY = grid[0].length - 2;
 
 // add to the body
 document.body.appendChild(canvas);
@@ -123,7 +122,7 @@ function BFS(cellx: number, celly: number) {
   while (!Qx.isEmpty()) {
     let currentx: number = Qx.remove() ?? 0;
     let currenty: number = Qy.remove() ?? 0;
-    
+
     if (gridcp[currentx][currenty] == 1) {
       continue;
     }
@@ -133,43 +132,89 @@ function BFS(cellx: number, celly: number) {
     }
     if (currentx < gridcp.length - 1) {
       // where it comes from:
-      if(gridcp[currentx+1][currenty] == 0){
+      if (gridcp[currentx + 1][currenty] == 0) {
         Qx.insert(currentx + 1);
         Qy.insert(currenty);
-        comesfrom[currentx+1][currenty] = 3
-        gridcp[currentx+1][currenty] = 2;
+        comesfrom[currentx + 1][currenty] = 3;
+        gridcp[currentx + 1][currenty] = 2;
       }
-      
     }
     if (currentx > 0) {
-      if(gridcp[currentx-1][currenty] == 0){
+      if (gridcp[currentx - 1][currenty] == 0) {
         Qx.insert(currentx - 1);
         Qy.insert(currenty);
-        comesfrom[currentx-1][currenty] = 4
-        gridcp[currentx-1][currenty] = 2;
+        comesfrom[currentx - 1][currenty] = 4;
+        gridcp[currentx - 1][currenty] = 2;
       }
-      
     }
     if (currenty > 0) {
       // check for below cell if it isn't visited
-      if(gridcp[currentx][currenty-1] == 0){
+      if (gridcp[currentx][currenty - 1] == 0) {
         Qx.insert(currentx);
         Qy.insert(currenty - 1);
-        comesfrom[currentx][currenty-1] = 2
-        gridcp[currentx][currenty-1] = 2;
+        comesfrom[currentx][currenty - 1] = 2;
+        gridcp[currentx][currenty - 1] = 2;
       }
-      
     }
     if (currenty < gridcp[0].length - 1) {
       // check for above cell if it is visited
-      if(gridcp[currentx][currenty+1] == 0){
+      if (gridcp[currentx][currenty + 1] == 0) {
         Qx.insert(currentx);
         Qy.insert(currenty + 1);
-        comesfrom[currentx][currenty+1] = 1
-        gridcp[currentx][currenty+1] = 2;
+        comesfrom[currentx][currenty + 1] = 1;
+        gridcp[currentx][currenty + 1] = 2;
       }
-      
     }
+  }
+}
+
+function dijkstra() {
+  let distance: number[][] = grid.map((cols, index) => {
+    return cols.map((rows, rowsindex) => {
+      return Infinity;
+    });
+  });
+  let unvisited:number[][] = []
+
+  distance[1][1] = 0;
+  let i: number = 1;
+  let j: number = 1;
+  unvisited.push([i,j])
+  
+  while (!(unvisited.length== 0)) {
+    // compare the distance between the two cells and sort in sc
+    unvisited.sort((a,b) => distance[a[0]][a[1]] - distance[b[0]][b[1]])
+    let d = unvisited.shift!()
+    i = d![0]
+    j = d![1]
+    // update the distance
+    let current:number = distance[i][j]
+    if( i<grid.length-1){
+      if(gridcp[i+1][j] == 0 && distance[i-1][j] > 1+current){
+        unvisited.push([i+1,j])
+        distance[i+1][j] = 1 + current
+      }
+    }
+    if(i-1>=0){
+      if(gridcp[i-1][j] == 0 && distance[i-1][j] > 1+current){
+        unvisited.push([i-1,j])
+        distance[i-1][j] = 1 + current
+      }
+    }
+    if( j<grid[0].length-1){
+      if(gridcp[i][j+1] == 0  && distance[i][j+1] > 1+current){
+        unvisited.push([i,j+1])
+        distance[i][j+1] = 1 + current
+      }
+    }
+    if( j-1>=0){
+      if(gridcp[i][j-1] == 0 && distance[i][j-1] > 1+current){
+        unvisited.push([i,j-1])
+        distance[i][j-1] = 1 + current
+      }
+    }
+    gridcp[i][j] = 2
+
   }
 }
 
@@ -204,22 +249,22 @@ function resetgrid() {
 }
 
 function trace() {
-  let i = GOALX
-  let j = GOALY
+  let i = GOALX;
+  let j = GOALY;
   // this has to be OR from De Morgan's law
-  while(!(i==1 && j==1)){
-    fillCell(i*WIDTH,j*HEIGHT,WIDTH,HEIGHT,"red")
-    if (i == GOALX && j== GOALY) {
+  while (!(i == 1 && j == 1)) {
+    fillCell(i * WIDTH, j * HEIGHT, WIDTH, HEIGHT, "red");
+    if (i == GOALX && j == GOALY) {
       fillCell(GOALX * WIDTH, GOALY * HEIGHT, WIDTH, HEIGHT, "green");
     }
-    if(comesfrom[i][j] ==1){
-      j-=1
-    }else if(comesfrom[i][j] == 2){
-      j+=1
-    }else if(comesfrom[i][j] == 3){
-      i-=1
-    }else if(comesfrom[i][j] == 4){
-      i+=1
+    if (comesfrom[i][j] == 1) {
+      j -= 1;
+    } else if (comesfrom[i][j] == 2) {
+      j += 1;
+    } else if (comesfrom[i][j] == 3) {
+      i -= 1;
+    } else if (comesfrom[i][j] == 4) {
+      i += 1;
     }
   }
 }
@@ -253,11 +298,22 @@ bfsbtn.addEventListener("click", (event: MouseEvent) => {
   abort = false;
   resetgrid();
   BFS(1, 1);
-  trace()
+  trace();
   button2.disabled = false;
 });
-
+const dijkbtn: HTMLButtonElement = document.createElement("button");
+dijkbtn.textContent = "Dijkstra's algorithm";
+dijkbtn.type = "button";
+dijkbtn.addEventListener("click", (event: MouseEvent) => {
+  button2.disabled = true;
+  abort = false;
+  resetgrid();
+  dijkstra();
+  trace();
+  button2.disabled = false;
+});
 document.body.appendChild(button1);
 document.body.appendChild(bfsbtn);
+document.body.appendChild(dijkbtn);
 document.body.appendChild(button2);
 generate();
