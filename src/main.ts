@@ -1,6 +1,5 @@
 import { BFS, depthFirstSearch, dijkstra } from "./algorithm";
 import { GOALX, GOALY, HEIGHT, WIDTH } from "./constants";
-import Queue from "./Queue";
 import { canvas, ctx, fillCell } from "./render";
 
 let grid: number[][] = Array.from({ length: canvas.width / WIDTH }, () =>
