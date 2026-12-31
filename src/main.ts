@@ -324,17 +324,19 @@ container.id = "buttons"
 canvas.addEventListener("click" , (e:MouseEvent) => {
   const area = canvas.getBoundingClientRect()
   // mouse's click location subtracted left and top because those are the locations they start
-  const clickx = (e.clientX-area.left) 
-  const clicky = (e.clientY-area.top)
+  const clickx = (e.clientX-area.left) *(canvas.width/area.width)
+  const clicky = (e.clientY-area.top) * (canvas.height/area.height)
   // convert to i and j Divide the click location canvas cordinate by the pixel per grid
-  const whichi = Math.floor(clickx/(canvas.width/40))
+  const whichi = Math.floor(clickx/(canvas.width/41))
   const whichj = Math.floor(clicky/(canvas.height/25))
+  if(whichi != 0 && whichi != grid.length-1 && whichj!=0 && whichj != grid[0].length-1){
   if(grid[whichi][whichj] ==1 ){
     grid[whichi][whichj] = 0
     fillCell(WIDTH*whichi,HEIGHT*whichj,WIDTH, HEIGHT,"white")
   }else if(grid[whichi][whichj] ==0 ){
     grid[whichi][whichj] = 1
     fillCell(WIDTH*whichi,HEIGHT*whichj,WIDTH, HEIGHT,"black")
+  }
   }
 })
 
