@@ -131,7 +131,6 @@ function BFS(cellx: number, celly: number) {
     if (gridcp[currentx][currenty] == 1) {
       continue;
     }
-    fillCell(currentx * WIDTH, currenty * HEIGHT, WIDTH, HEIGHT, "yellow");
     if (currentx == cellx && currenty == celly) {
       fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
     }
@@ -285,7 +284,10 @@ button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
   resetgrid();
+  let start = performance.now()
   depthFirstSearch(1, 1);
+  let end = performance.now()
+  performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
   button2.disabled = false;
 });
 
