@@ -1,16 +1,12 @@
-import { depthFirstSearch } from "./algorithm";
+import { BFS, depthFirstSearch } from "./algorithm";
+import { GOALX, GOALY, HEIGHT, WIDTH } from "./constants";
 import Queue from "./Queue";
 import { canvas, ctx, fillCell } from "./render";
-
-const WIDTH = 20;
-const HEIGHT = 20;
 
 let grid: number[][] = Array.from({ length: canvas.width / WIDTH }, () =>
   Array(canvas.height / HEIGHT).fill(0),
 );
 
-const GOALX = grid.length - 2;
-const GOALY = grid[0].length - 2;
 
 // add to the body
 document.body.appendChild(canvas);
@@ -72,58 +68,7 @@ let gridcp: number[][];
 let comesfrom: number[][];
 
 
-function BFS(cellx: number, celly: number) {
-  let Qx = new Queue();
-  Qx.insert(cellx);
-  let Qy = new Queue();
-  Qy.insert(celly);
-  while (!Qx.isEmpty()) {
-    let currentx: number = Qx.remove() ?? 0;
-    let currenty: number = Qy.remove() ?? 0;
 
-    if (gridcp[currentx][currenty] == 1) {
-      continue;
-    }
-    if (currentx == cellx && currenty == celly) {
-      fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
-    }
-    if (currentx < gridcp.length - 1) {
-      // where it comes from:
-      if (gridcp[currentx + 1][currenty] == 0) {
-        Qx.insert(currentx + 1);
-        Qy.insert(currenty);
-        comesfrom[currentx + 1][currenty] = 3;
-        gridcp[currentx + 1][currenty] = 2;
-      }
-    }
-    if (currentx > 0) {
-      if (gridcp[currentx - 1][currenty] == 0) {
-        Qx.insert(currentx - 1);
-        Qy.insert(currenty);
-        comesfrom[currentx - 1][currenty] = 4;
-        gridcp[currentx - 1][currenty] = 2;
-      }
-    }
-    if (currenty > 0) {
-      // check for below cell if it isn't visited
-      if (gridcp[currentx][currenty - 1] == 0) {
-        Qx.insert(currentx);
-        Qy.insert(currenty - 1);
-        comesfrom[currentx][currenty - 1] = 2;
-        gridcp[currentx][currenty - 1] = 2;
-      }
-    }
-    if (currenty < gridcp[0].length - 1) {
-      // check for above cell if it is visited
-      if (gridcp[currentx][currenty + 1] == 0) {
-        Qx.insert(currentx);
-        Qy.insert(currenty + 1);
-        comesfrom[currentx][currenty + 1] = 1;
-        gridcp[currentx][currenty + 1] = 2;
-      }
-    }
-  }
-}
 
 function dijkstra() {
   let distance: number[][] = grid.map((cols, index) => {
@@ -237,7 +182,7 @@ button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   resetgrid();
   let start = performance.now()
-  depthFirstSearch(1,1,grid,gridcp,GOALX,GOALY,HEIGHT,WIDTH)
+  depthFirstSearch(1,1,grid,gridcp)
   let end = performance.now()
   performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
   button2.disabled = false;
@@ -270,7 +215,7 @@ bfsbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   resetgrid();
   let start = performance.now()
-  BFS(1, 1);
+  BFS(1, 1,gridcp,comesfrom);
   let end = performance.now()
   trace();
   performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
