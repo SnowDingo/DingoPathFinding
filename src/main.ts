@@ -1,4 +1,4 @@
-import { BFS, depthFirstSearch } from "./algorithm";
+import { BFS, depthFirstSearch, dijkstra } from "./algorithm";
 import { GOALX, GOALY, HEIGHT, WIDTH } from "./constants";
 import Queue from "./Queue";
 import { canvas, ctx, fillCell } from "./render";
@@ -68,61 +68,6 @@ let gridcp: number[][];
 let comesfrom: number[][];
 
 
-
-
-function dijkstra() {
-  let distance: number[][] = grid.map((cols, index) => {
-    return cols.map((rows, rowsindex) => {
-      return Infinity;
-    });
-  });
-  let unvisited:number[][] = []
-
-  distance[1][1] = 0;
-  let i: number = 1;
-  let j: number = 1;
-  unvisited.push([i,j])
-  
-  while (!(unvisited.length== 0)) {
-    // compare the distance between the two cells and sort in sc
-    unvisited.sort((a,b) => distance[a[0]][a[1]] - distance[b[0]][b[1]])
-    let d = unvisited.shift()!
-    i = d![0]
-    j = d![1]
-    // update the distance
-    let current:number = distance[i][j]
-    if( i<grid.length-1){
-      if(gridcp[i+1][j] == 0 && distance[i+1][j] > 1+current){
-        unvisited.push([i+1,j])
-        distance[i+1][j] = 1 + current
-        comesfrom[i+1][j] = 3
-      }
-    }
-    if(i-1>=0){
-      if(gridcp[i-1][j] == 0 && distance[i-1][j] > 1+current){
-        unvisited.push([i-1,j])
-        distance[i-1][j] = 1 + current
-        comesfrom[i-1][j] = 4
-      }
-    }
-    if( j<grid[0].length-1){
-      if(gridcp[i][j+1] == 0  && distance[i][j+1] > 1+current){
-        unvisited.push([i,j+1])
-        distance[i][j+1] = 1 + current
-        comesfrom[i][j+1] = 1
-      }
-    }
-    if( j-1>=0){
-      if(gridcp[i][j-1] == 0 && distance[i][j-1] > 1+current){
-        unvisited.push([i,j-1])
-        distance[i][j-1] = 1 + current
-        comesfrom[i][j-1] = 2
-      }
-    }
-    gridcp[i][j] = 2
-
-  }
-}
 
 function clear() {
   for (let j: number = 0; j < canvas.width / WIDTH; j++) {
@@ -228,7 +173,7 @@ dijkbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   resetgrid();
   let start = performance.now()
-  dijkstra();
+  dijkstra(gridcp,grid,comesfrom);
   let end = performance.now()
   trace();
   performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
