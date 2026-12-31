@@ -299,6 +299,18 @@ button2.addEventListener("click", (event: MouseEvent) => {
   button1.disabled = false;
 });
 
+// clear button
+const clearbtn: HTMLButtonElement = document.createElement("button");
+clearbtn.textContent = "Clear";
+clearbtn.type = "button";
+clearbtn.addEventListener("click", (event: MouseEvent) => {
+  clearbtn.disabled = true;
+  abort = false;
+  resetgrid()
+  clearbtn.disabled = false;
+});
+
+
 const bfsbtn: HTMLButtonElement = document.createElement("button");
 bfsbtn.textContent = "BFS search";
 bfsbtn.type = "button";
@@ -352,7 +364,7 @@ canvas.addEventListener("click" , (e:MouseEvent) => {
 })
 
 
-container.append(button1,bfsbtn,dijkbtn,button2);
+container.append(button1,bfsbtn,dijkbtn,clearbtn,button2);
 document.body.appendChild(performancetime)
 document.body.appendChild(container)
 generate();
