@@ -17,8 +17,13 @@ const GOALY = grid[0].length - 2;
 // add to the body
 document.body.appendChild(canvas);
 
+
 const ctx = canvas.getContext("2d")!;
 canvas.style = "border: 2px #272727 solid";
+
+// HUD
+const performancetime = document.createElement("p")
+performancetime.textContent = "Run your algorithm to measure!"
 
 function fillCell(x: number, y: number, w: number, l: number, color?: string) {
   if (color) {
@@ -301,8 +306,11 @@ bfsbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
   resetgrid();
+  let start = performance.now()
   BFS(1, 1);
+  let end = performance.now()
   trace();
+  performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
   button2.disabled = false;
 });
 const dijkbtn: HTMLButtonElement = document.createElement("button");
@@ -312,8 +320,11 @@ dijkbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
   abort = false;
   resetgrid();
+  let start = performance.now()
   dijkstra();
+  let end = performance.now()
   trace();
+  performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
   button2.disabled = false;
 });
 
@@ -342,5 +353,6 @@ canvas.addEventListener("click" , (e:MouseEvent) => {
 
 
 container.append(button1,bfsbtn,dijkbtn,button2);
+document.body.appendChild(performancetime)
 document.body.appendChild(container)
 generate();
