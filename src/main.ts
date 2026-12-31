@@ -1,8 +1,6 @@
+import { depthFirstSearch } from "./algorithm";
 import Queue from "./Queue";
-const canvas: HTMLCanvasElement = document.createElement("canvas");
-
-canvas.height = 500;
-canvas.width = 820;
+import { canvas, ctx, fillCell } from "./render";
 
 const WIDTH = 20;
 const HEIGHT = 20;
@@ -17,20 +15,10 @@ const GOALY = grid[0].length - 2;
 // add to the body
 document.body.appendChild(canvas);
 
-
-const ctx = canvas.getContext("2d")!;
-canvas.style = "border: 2px #272727 solid";
-
 // HUD
 const performancetime = document.createElement("p")
 performancetime.textContent = "Run your algorithm to measure!"
 
-function fillCell(x: number, y: number, w: number, l: number, color?: string) {
-  if (color) {
-    ctx.fillStyle = color;
-  }
-  ctx.fillRect(x, y, w, l);
-}
 
 // helper functions
 function getRandomInt(max: number) {
@@ -79,45 +67,10 @@ function drawCells(cw: number, ch: number, w: number, l: number) {
 
 // search algorithms
 let gridcp: number[][];
-let abort: boolean = false;
 // this comes from is a copy of again, grid but it stores where the grid comes from
 // 1-> UP 2-> Down 3-> LEFT 4-> RIGHT
 let comesfrom: number[][];
 
-function depthFirstSearch(cellx: number, celly: number) {
-  if (
-    cellx >= 0 &&
-    celly >= 0 &&
-    cellx < grid.length &&
-    celly < grid[0].length
-  ) {
-    if (gridcp[cellx][celly] == 2 || gridcp[cellx][celly] == 1 || abort) {
-      return;
-    } else {
-      gridcp[cellx][celly] = 2;
-    }
-    if (cellx == GOALX && celly == GOALY) {
-      abort = true;
-      return;
-    } else if (grid[cellx][celly] == 1) {
-      return;
-    } else {
-      if (cellx == 1 && celly == 1) {
-        fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "blue");
-      } else {
-        fillCell(cellx * WIDTH, celly * HEIGHT, WIDTH, HEIGHT, "yellow");
-      }
-
-      // Right left top and down
-      depthFirstSearch(cellx + 1, celly);
-      depthFirstSearch(cellx - 1, celly);
-      depthFirstSearch(cellx, celly + 1);
-      depthFirstSearch(cellx, celly - 1);
-    }
-  } else {
-    return;
-  }
-}
 
 function BFS(cellx: number, celly: number) {
   let Qx = new Queue();
@@ -282,10 +235,9 @@ button1.textContent = "DFS search";
 button1.type = "button";
 button1.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
-  abort = false;
   resetgrid();
   let start = performance.now()
-  depthFirstSearch(1, 1);
+  depthFirstSearch(1,1,grid,gridcp,GOALX,GOALY,HEIGHT,WIDTH)
   let end = performance.now()
   performancetime.textContent = (end-start).toFixed(2).toString() + "ms"
   button2.disabled = false;
@@ -296,7 +248,6 @@ button2.textContent = "Reset";
 button2.type = "button";
 button2.addEventListener("click", (event: MouseEvent) => {
   button1.disabled = true;
-  abort = false;
   generate();
   button1.disabled = false;
 });
@@ -307,7 +258,6 @@ clearbtn.textContent = "Clear";
 clearbtn.type = "button";
 clearbtn.addEventListener("click", (event: MouseEvent) => {
   clearbtn.disabled = true;
-  abort = false;
   resetgrid()
   clearbtn.disabled = false;
 });
@@ -318,7 +268,6 @@ bfsbtn.textContent = "BFS search";
 bfsbtn.type = "button";
 bfsbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
-  abort = false;
   resetgrid();
   let start = performance.now()
   BFS(1, 1);
@@ -332,7 +281,6 @@ dijkbtn.textContent = "Dijkstra's algorithm";
 dijkbtn.type = "button";
 dijkbtn.addEventListener("click", (event: MouseEvent) => {
   button2.disabled = true;
-  abort = false;
   resetgrid();
   let start = performance.now()
   dijkstra();
